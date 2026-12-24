@@ -41,13 +41,13 @@ if($Part -eq 3){
     Compile-Mod "$mod\Build.exe" exe @('Build','Base') $ns
     & "$mod\Build.exe" "$game\THMHJ.exe" $ref ref
     if($LASTEXITCODE){throw 'Reference assembly failed'}
-    Compile-Mod "$dist\幕华祭联机.exe" winexe @('Boot') @()
+    Compile-Mod "$dist\红月联机.exe" winexe @('Boot') @()
  }else{
     Compile-Mod "$mod\Prepare.exe" exe @('Prepare') $ns
     Compile-Mod "$mod\PairBuild.exe" exe @('Build') $ns
     & "$mod\PairBuild.exe" $game ref $ref
     if($LASTEXITCODE){throw 'Reference assembly failed'}
-    Compile-Mod "$dist\春雪双人.exe" winexe @('Boot') @()
+    Compile-Mod "$dist\春雪联机.exe" winexe @('Boot') @()
  }
  $refs=@("/r:$ref","/r:$game\Microsoft.Xna.Framework.dll","/r:$game\Microsoft.Xna.Framework.Graphics.dll","/r:$game\Microsoft.Xna.Framework.Game.dll","/r:$game\Microsoft.Xna.Framework.Xact.dll")
  if($Part -eq 2){Compile-Mod "$mod\Host\SpringWing.dll" library @('Wing','HostLink') $refs}

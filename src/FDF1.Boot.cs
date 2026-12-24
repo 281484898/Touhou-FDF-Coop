@@ -6,8 +6,8 @@ using System.Linq;
 using System.Windows.Forms;
 using System.Security.Cryptography;
 using System.Reflection;
-[assembly:AssemblyTitle("东方幕华祭 · 多人出击")]
-[assembly:AssemblyVersion("1.3.0.0")]
+[assembly:AssemblyTitle("红月联机")]
+[assembly:AssemblyVersion("1.3.2.0")]
 class Festival {
     const string Offline="4BBFF9592061BE360D87C10596052E490B7D3D2133392961068866E9BB74C3DA";
     const string Stock="ECA42E33B33C9F133EAED750D6F485E85E7AB56B249DFE33FA5E70FD14274BCE";
@@ -21,7 +21,7 @@ class Festival {
         string probe=args.Contains("--room-check")?"room":args.Contains("--spawn-check")?"spawn":args.Contains("--startup-check")?"menu":null;
         try{
             if(!File.Exists("THMHJ.exe")||!Directory.Exists("Content")||!File.Exists("custom.exe")||!File.Exists(@"FestivalPair\Build.exe"))
-                throw new IOException("请将安装包完整解压到第一作游戏目录，使「幕华祭联机.exe」与 THMHJ.exe 并排。");
+                throw new IOException("请将安装包完整解压到第一作游戏目录，使「红月联机.exe」与 THMHJ.exe 并排。");
             string stamp=Hash("THMHJ.exe");
             if(stamp!=Offline&&stamp!=Stock)throw new IOException("此联机版适用于东方幕华祭第一作 1.05。请检查游戏目录和版本。");
             foreach(var process in Process.GetProcessesByName("FestivalGame").Concat(Process.GetProcessesByName("FestivalSettings")) ){
@@ -56,7 +56,7 @@ class Festival {
             return 0;
         }catch(Exception e){
             if(probe!=null){File.WriteAllText("FestivalCheck.log",e.ToString());return 1;}
-            MessageBox.Show(e.Message,"东方幕华祭 · 多人出击",MessageBoxButtons.OK,MessageBoxIcon.Warning);return 1;
+            MessageBox.Show(e.Message,"红月联机",MessageBoxButtons.OK,MessageBoxIcon.Warning);return 1;
         }
     }
 }
