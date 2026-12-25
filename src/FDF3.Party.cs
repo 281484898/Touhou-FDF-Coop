@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using THMHJ;
@@ -26,6 +26,24 @@ public static partial class Night {
  public static void Over(_nK s){
     if(sync&&Survivor(seat)>=0){stocks[seat].down=true;s._rA=false;return;}
     s._0U();
+ }
+ public static void ContinueTeam(_nK s){
+    if(!sync||!InParty||s!=stage||count<2)return;
+    // The last survivor can be any seat. Restore everyone from the single
+    // accepted continue, including that seat, then hand the stage back to 1P.
+    BeginStocks();
+    for(int i=0;i<count;i++){
+       var a=players[i];
+       using(new Owner(i)){
+          if(lamps[i]!=null)lamps[i]._S3(false);
+          a._gS(false,_5eA.None);
+          a._jH=true;a._nv=61;
+          a._pcA._r8._NfA=1f;
+          a._Fn(336+(i-(count-1)*.5f)*32);
+       }
+    }
+    Load(0);
+    _tcA._cX=players[0]._kk;_tcA._p4=players[0]._En;
  }
  static void Revive(int i){
     var a=players[i];stocks[i].down=false;stocks[i].life-=5;stocks[i].bomb=15;

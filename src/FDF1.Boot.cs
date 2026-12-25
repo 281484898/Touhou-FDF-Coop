@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Text;
 using System.Diagnostics;
@@ -7,7 +7,7 @@ using System.Windows.Forms;
 using System.Security.Cryptography;
 using System.Reflection;
 [assembly:AssemblyTitle("红月联机")]
-[assembly:AssemblyVersion("1.3.2.0")]
+[assembly:AssemblyVersion("1.3.3.0")]
 class Festival {
     const string Offline="4BBFF9592061BE360D87C10596052E490B7D3D2133392961068866E9BB74C3DA";
     const string Stock="ECA42E33B33C9F133EAED750D6F485E85E7AB56B249DFE33FA5E70FD14274BCE";

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Linq;
 using Mono.Cecil;
@@ -163,6 +163,14 @@ class PairBuild {
             fg.Previous.OpCode=OpCodes.Nop;fg.OpCode=OpCodes.Ldc_I4_1;fg.Operand=null;
         }
         Redirect(su,"Character","Update","Both");
+        // This store occurs only on accepted Continue. Pause also calls syncInit.
+        var resume=su.Body.Instructions.Single(x=>x.OpCode==OpCodes.Stfld &&
+            ((FieldReference)x.Operand).DeclaringType.Name=="Game" &&
+            ((FieldReference)x.Operand).Name=="GameOver" && x.Previous.OpCode==OpCodes.Ldc_I4_0);
+        var inject=su.Body.GetILProcessor();
+        var level=inject.Create(OpCodes.Ldarg_0);
+        inject.InsertAfter(resume,level);
+        inject.InsertAfter(level,inject.Create(OpCodes.Call,H("ContinueTeam")));
         if(portable){
             var end=M("Character","Draw").Body.Instructions.Single(i=>i.Offset==0x6a);
             if(end.OpCode!=OpCodes.Nop||end.Previous.OpCode!=OpCodes.Nop||end.Previous.Previous.OpCode!=OpCodes.Nop)throw new Exception("Unexpected draw layout");

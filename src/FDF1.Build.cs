@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Linq;
 using Mono.Cecil;
@@ -133,6 +133,14 @@ partial class PairBuild {
             fg.Previous.OpCode=OpCodes.Nop;fg.OpCode=OpCodes.Ldc_I4_1;fg.Operand=null;
         }
         Redirect(su,"Character","Update","Both");
+        // This store occurs only on accepted Continue. Pause also calls syncInit.
+        var resume=su.Body.Instructions.Single(x=>x.OpCode==OpCodes.Stfld &&
+            ((FieldReference)x.Operand).DeclaringType.Name=="Game" &&
+            ((FieldReference)x.Operand).Name=="GameOver" && x.Previous.OpCode==OpCodes.Ldc_I4_0);
+        var inject=su.Body.GetILProcessor();
+        var level=inject.Create(OpCodes.Ldarg_0);
+        inject.InsertAfter(resume,level);
+        inject.InsertAfter(level,inject.Create(OpCodes.Call,H("ContinueTeam")));
         var screen=M("Game","SDraw");
         il=screen.Body.GetILProcessor();
         var startHud=screen.Body.Instructions.Single(x=>x.Offset==0x79d && x.OpCode==OpCodes.Ldc_I4_0);

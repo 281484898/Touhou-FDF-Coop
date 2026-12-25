@@ -1,4 +1,4 @@
-﻿# Requires Windows, .NET Framework 4.x, a matching game installation and the corresponding release ZIP.
+# Requires Windows, .NET Framework 4.x, a matching game installation and the corresponding release ZIP.
 param(
  [Parameter(Mandatory=$true)][ValidateRange(1,3)][int]$Part,
  [Parameter(Mandatory=$true)][string]$GameRoot,
@@ -8,7 +8,7 @@ $ErrorActionPreference='Stop'
 $game=(Get-Item -LiteralPath $GameRoot).FullName
 $src=$PSScriptRoot
 $repo=Split-Path $src
-$ver=@('','1.3.2','0.5.8','0.9.1')[$Part]
+$ver=@('','1.3.3','0.5.9','0.9.2')[$Part]
 $zip=Join-Path $repo "FDF$Part-Coop-$ver.zip"
 $fx="$env:WINDIR\Microsoft.NET\Framework\v4.0.30319"
 $cc="$fx\csc.exe"

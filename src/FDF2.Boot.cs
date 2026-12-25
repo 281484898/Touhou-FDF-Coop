@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Diagnostics;
 using System.Linq;
@@ -10,12 +10,12 @@ using System.Threading.Tasks;
 using System.Reflection;
 [assembly:AssemblyTitle("春雪联机")]
 [assembly:AssemblyDescription("Spring Pair · 多人联机 Mod")]
-[assembly:AssemblyVersion("0.5.8.0")]
+[assembly:AssemblyVersion("0.5.9.0")]
 class Boot : Form {
     const string Offline="F71BA48E840E04E6FC276D4CB9B9C6C9EDDFCEC3B5157AB373D8ACF9A09E7C88";
     const string Expected="0C75DA31E98EA700374CD6BBE8D27F9900F9085212C8EF6D5C7FBA8B62AD5848";
     const string Folder="SpringPair";
-    const string Caption="春雪联机  ·  Spring Pair 0.5.8";
+    const string Caption="春雪联机  ·  Spring Pair 0.5.9";
     static readonly string Root=AppDomain.CurrentDomain.BaseDirectory;
     static readonly string Mod=Path.Combine(Root,Folder);
     readonly string test; readonly bool clean;

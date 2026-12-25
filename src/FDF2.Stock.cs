@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
@@ -31,6 +31,27 @@ public static partial class Pair {
         // Resume the original protected respawn, just after the cost has been charged.
         c.dis=true;c.free=false;c.time=31;c.body.color.a=1;
         c.SetPosition(new Vector2(StartX(index),510));
+    }
+    // Native SUpdate has just restored life, bombs and the retry counter once.
+    // Do not wait for a second all-down check: pickups can revive P1 first.
+    public static void ContinueTeam(LevelGame g){
+        if(!started||!Active||app.game!=g||count<2)return;
+        ResetStock(g);
+        var character=G.Character;
+        try{
+            for(int i=0;i<count;i++){
+                var p=crew[i];var c=p.ship;
+                c.Ban=false;
+                if(i==0){Return(c,i);continue;}
+                g.Actor=c;G.Character=c.type;
+                p.SwapGuns();
+                try{
+                    // The original syncInit will initialise P1's equipment and
+                    // write the single shared action record after this callback.
+                    c.Init();Return(c,i);
+                }finally{p.SwapGuns();}
+            }
+        }finally{g.Actor=first;G.Character=character;}
     }
     static void Revive(){
         var g=app.game;

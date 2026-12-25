@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Drawing;
 using Steamworks;
@@ -7,7 +7,7 @@ using Net=Steamworks.SteamNetworking;
 
 public sealed class Session : IDisposable {
     int publishedHp;
-    const string Tag="festival-1-105-13";
+    const string Tag="festival-1-105-13-team1";
     public CSteamID room;
     public bool host,busy,approved;
     public string note="Steam 已就绪，请创建房间或输入好友的房间号。";

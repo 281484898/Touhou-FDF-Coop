@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Drawing;
 using Steamworks;
@@ -6,7 +6,7 @@ using MM=Steamworks.SteamMatchmaking;
 using Net=Steamworks.SteamNetworking;
 
 public sealed class Session : IDisposable {
-    const string Tag="night-2877170-a4";
+    const string Tag="night-2877170-a4-team1";
     public CSteamID room;
     public bool host,busy,approved;
     public string note="Steam 已就绪，请创建房间或输入好友的房间号。";

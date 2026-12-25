@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
@@ -121,6 +121,11 @@ class Build{
    Before(748,0x122,"Gate",1,1);
    Before(1740,0,"Reset",1,0);
    foreach(var j in new[]{1671,1672,1675,1677})Before(j,0,"Override",0,2);
+   // The native retry counter and stock assignment are complete here.
+   var resume=M(748).Body.Instructions.Single(i=>i.Offset==0x1c73);
+   if(resume.Previous.OpCode!=OpCodes.Stfld||((FieldReference)resume.Previous.Operand).Name!="_rA")
+       throw new InvalidDataException("Continue");
+   Before(748,0x1c73,"ContinueTeam",1,0);
    Swap(748,0x27f5,"Tick");Swap(748,0xabb,"Focus");
    Swap(1338,0x37,"Seed");
    Swap(1338,0x1e,"Spawn");

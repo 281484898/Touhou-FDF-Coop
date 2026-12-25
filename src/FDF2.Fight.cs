@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.IO;
@@ -63,9 +63,6 @@ public static partial class Pair {
         if(first!=player)Spawn(player);
         var game=app.game;
         if(game.GameOver||game.Pause||game.Finished)return;
-        if(Survivor()<0){
-            ResetStock(game);for(int i=0;i<count;i++)Return(crew[i].ship,i);
-        }
         Shots.SBArray.RemoveAll(Expired);
         Tick(player,effects,enemies,boss,ref crew[0].down);
         var state=G.keyboardstat;var previous=G.prekeyboard;var type=G.Character;
