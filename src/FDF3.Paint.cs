@@ -147,12 +147,15 @@ public static partial class Night{
     Label(g,note,243,466,18,gold,470,"KaiTi");
     Shade(g,0,441,1280,100,Ink(9,6,21,0),Ink(9,6,21,252),90);
     Shade(g,0,541,1280,179,Ink(9,6,21,252),Ink(9,6,21,225),90);
+    int ping=lobby.Latency;
+    Label(g,RoomMeter.Suggest(ping,n)+(host?(showPad?"     X 采用":"     V 采用"):""),248,500,21,gold,480,"KaiTi",true);
     var names=lobby.Note.Split(new[]{"  "},StringSplitOptions.None);
     for(int i=0;i<4;i++){
        int x=166+316*i;
        bool mine=lobby.Role==i+1;
        int p=mine?MySelection:Link.SlotValue(lineup,i);
        bool present=i<n&&p>0&&p<=16;
+       if(i>0&&i<n)Label(g,RoomMeter.Player(ping,i),x,517,19,ivory,220,"KaiTi",true);
        if(mine)Band(g,x-154,554,308);else Divider(g,x-141,578,282);
        string status=i>=n?"等待加入":i==0?"房主":Link.Ready(p)?"已准备":"选机中";
        string name=mine?"自己":DisplayName(names,i);
@@ -174,7 +177,7 @@ public static partial class Night{
        pixels=new byte[1920*1080*4];glint=new Texture2D(d,1,1);glint.SetData(new[]{X.White});
     }
     var state=String.Join("/",new object[]{page,entry,cursor,showPad,digit,choice,typeB,locked,roomCode,connectingHost,difficulty,multiplier,buffer,waiting,launchUntil>menuTime,menuTime<toastUntil?toast:""});
-    if(lobby!=null&&!waiting)state+=String.Join("/",new object[]{lobby.Role,lobby.Room,lobby.Lineup,lobby.Count,lobby.Note,lobby.Mask,lobby.BufferFrames,lobby.Hp});
+    if(lobby!=null&&!waiting)state+=String.Join("/",new object[]{lobby.Role,lobby.Room,lobby.Lineup,lobby.Count,lobby.Note,lobby.Mask,lobby.BufferFrames,lobby.Hp,lobby.Latency});
     if(state==signature)return;
     using(var bmp=new Bitmap(1920,1080,PixelFormat.Format32bppPArgb)){
        using(var ctx=Graphics.FromImage(bmp))Layout(ctx);

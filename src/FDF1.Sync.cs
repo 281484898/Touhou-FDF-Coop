@@ -169,7 +169,7 @@
             return true;
         }
         bool intro=step<=40;
-        if(link.Latest<step) link.Submit(step,(intro||!foreground)?0:Sample(),Check(m));
+        if(link.Latest<step) link.Submit(step,(intro||!foreground)?0:Drive(Sample(),link.Delay),Check(m));
         int required=step-link.Delay;
         int bits;
         if(!link.Read(Math.Max(1,required),out bits)) return Hold(m,2,"等待队友  F"+step+"   F10 退出");

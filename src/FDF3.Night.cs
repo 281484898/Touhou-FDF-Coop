@@ -91,12 +91,13 @@ public static partial class Night {
    if(!replay&&(net.Error!=0||unchecked((uint)(Environment.TickCount-net.Alive))>20000)){Fail("连接中断或战斗状态不一致。请全员使用相同版本重新开房。");return false;}
    if(stage!=s){
      stage=s;count=net.Count;lead=0;players=new _yz[4];players[0]=s._87;lamps=new _xO[4];
-     Array.Clear(keys,0,4);Array.Clear(prev,0,4);
+     Array.Clear(keys,0,4);Array.Clear(prev,0,4);if(addon!=null)addon.Reset();
    }
    int f=frame+1;
    if(!replay&&net.Latest<f){
      bool active=game.IsActive&&game._ly==0;
      int bits=active?LocalActions():0;
+     if(addon!=null)bits=addon.Input(active,s,bits,f);
      net.Submit(f,bits,Hash(s));
    }
    long word=0;
@@ -130,7 +131,7 @@ public static partial class Night {
    return _yCA._zg();
  }
  public static void Spawn(_yz p,bool intro){
-   p._Ff(intro);
+   p._Ff(intro);if(addon!=null)addon.Reset();
    if(!sync)return;
    var data=_nK._5o;
    if(players[1]!=null&&players[lead]==p){
@@ -165,6 +166,7 @@ public static partial class Night {
    return copy;
  }
  public static void Tick(_yz p,_OL pool,_Fu bosses,_IC enemies){
+   if(addon!=null)addon.Advance();
    Actors(p,pool,bosses,enemies);
  }
  public static void FadeIn(_nK s){
@@ -198,6 +200,7 @@ public static partial class Night {
     try{nested=true;for(int i=0;i<count;i++)if(i!=lead&&!stocks[i].down&&players[i]!=null)using(new Owner(i))e._AI(players[i]);}finally{nested=false;}
  }
  public static void Special(_f9 e,_yz a){
+    if(addon!=null&&!nested)addon.Familiar(e);
     if(!sync||nested)return;
     var c=_tcA._cX;
     try{

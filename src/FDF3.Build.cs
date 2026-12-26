@@ -49,6 +49,31 @@ class Build{
      il.Emit(OpCodes.Ret);
    }
  }
+ static void Watch(int id,int offset,string hook,bool circle){
+    var method=M(id);var il=method.Body.GetILProcessor();
+    var start=method.Body.Instructions.Single(i=>i.Offset==offset);
+    var first=il.Create(OpCodes.Ldarg_0);
+    foreach(var op in method.Body.Instructions)if(op.Operand==start)op.Operand=first;
+    il.InsertBefore(start,first);
+    il.InsertBefore(start,il.Create(OpCodes.Ldarg_2));
+    if(circle)il.InsertBefore(start,il.Create(OpCodes.Ldloc_2));
+    il.InsertBefore(start,il.Create(circle?OpCodes.Ldloc_3:OpCodes.Ldloc_2));
+    il.InsertBefore(start,circle?il.Create(OpCodes.Ldloc,method.Body.Variables[4]):il.Create(OpCodes.Ldloc_3));
+    il.InsertBefore(start,il.Create(OpCodes.Call,H(hook)));
+ }
+ static bool PrepareInput(){
+    if(!File.Exists(@"..\Dodge.enabled")||!File.Exists(@"..\NightRuntime.dll"))return false;
+    try{
+       using(var input=ModuleDefinition.ReadModule(@"..\NightRuntime.dll")){
+          var type=input.GetType("Night");
+          if(type==null||!type.Methods.Any(x=>x.Name=="Assisted"))
+             throw new IOException("请更新可选输入模块。");
+          input.Assembly.Name.Name="NightInput";input.Name="NightInput.dll";
+          input.Write("NightInput.dll");
+       }
+       return true;
+    }catch(Exception error){File.WriteAllText(@"..\input-error.log",error.Message);return false;}
+ }
  static void PartyView(){
     if(!mod.GetType("Night").Methods.Any(x=>x.Name=="TeamPanel"))return;
     Before(748,0x1fc,"FadeIn",1,0);
@@ -128,6 +153,11 @@ class Build{
    }
    Before(1258,0,"Special",2,0);
    Before(1118,0,"Enemy",2,0);Before(1209,0,"Boss",2,0);
+   if(PrepareInput()){
+      Console.WriteLine("INPUT_READY");
+      Watch(337,0x1bde,"InputShot",true);
+      Watch(341,0x1193,"InputBeam",false);
+   }
    Before(714,0,"Setup",0,0);
    Swap(341,0x1010,"Curve");Swap(341,0xa73,"Line");Swap(341,0xcfa,"Line");
    foreach(var t in game.GetTypes())foreach(var m in t.Methods.Where(x=>x.HasBody)){

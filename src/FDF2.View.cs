@@ -12,4 +12,28 @@ public static partial class Pair {
     public static Color TintShip(Color c){if(faded)c.A=(byte)(c.A*.44f);return c;}
     public static Color TintShot(Color c){if(faded)c.A=(byte)(c.A*.26f);return c;}
     public static bool HideJudge(Character c){return Missing(c)||(Active&&c!=crew[View].ship);}
+    static Func<G,Character,int,int,int> assist;
+    static Action<G> badge;
+    static void InstallAssist(){
+        var dir=Path.Combine(root,"SpringDodge");
+        var path=Path.Combine(dir,"Dodge.dll");
+        if(!File.Exists(path)||File.Exists(Path.Combine(dir,"disable-multiplayer.txt")))return;
+        try{
+            Type t=Assembly.LoadFrom(path).GetType("SpringDodge.Pilot",true);
+            var f=(Func<G,Character,int,int,int>)Delegate.CreateDelegate(typeof(Func<G,Character,int,int,int>),t.GetMethod("Steer"));
+            badge=(Action<G>)Delegate.CreateDelegate(typeof(Action<G>),t.GetMethod("Draw"));
+            assist=f;
+        }catch(Exception e){DisableAssist(e);}
+    }
+    static void DisableAssist(Exception e){
+        assist=null;badge=null;
+        try{File.WriteAllText(Path.Combine(root,"SpringDodge","multiplayer-error.log"),e.ToString());}catch{}
+    }
+    static int Drive(int input,int latency){
+        if(assist==null)return input;
+        try{
+            var p=crew[View];
+            return assist(app,Active&&!p.down?p.ship:null,input,latency);
+        }catch(Exception ex){DisableAssist(ex);return input;}
+    }
 }

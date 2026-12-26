@@ -243,7 +243,14 @@ public static partial class Pair {
             int seats=link.Count,seat=link.Role;
             if(seat<1||seat>seats||seats>4)return;
             role=seat;count=seats;name=link.Note;
-            if(role==1){AdjustBoss();link.Hp=hpUnits;}else hpUnits=link.Hp;
+            if(role==1){
+                AdjustBoss();link.Hp=hpUnits;
+                int proposed=RoomMeter.Advice(link.Latency);
+                if(Tap(Keys.PageUp))delay=Math.Min(8,delay+1);
+                if(Tap(Keys.PageDown))delay=Math.Max(1,delay-1);
+                if(Tap(Keys.V)&&proposed>0)delay=proposed;
+                link.BufferFrames=delay;
+            }else hpUnits=link.Hp;
             int lineup=link.Lineup;
             for(int i=0;i<count;i++){
                 int v=(lineup>>(i*4))&15;
@@ -282,7 +289,7 @@ public static partial class Pair {
             int i=Array.IndexOf(names,line.Substring(0,sep).Trim());
             Keys k;
             if(i>=0&&Enum.TryParse<Keys>(line.Substring(sep+1).Trim(),true,out k)&&k!=Keys.None&&Enum.IsDefined(typeof(Keys),k))
-                keys[i]=k;
+                keys[i]=assist!=null&&k==Keys.C?mapping[i]:k;
         }
     }
     static readonly Keys[][] localKeys={
@@ -305,12 +312,14 @@ public static partial class Pair {
     }
     static bool foreground;
     public static bool Advance(G m){
+        bool previousFocus=foreground;
         foreground=m.IsActive && G.ApplicationIsActivated();
+        if(previousFocus&&!foreground)LostFocus();
         if(!foreground){ G.keyboardstat=cache[0]; G.padstat=0; G.CurrentAnalogMove=Vector2.Zero; }
         if(app==null)m.InactiveSleepTime=TimeSpan.Zero;
         if(app==null) {
             app=m;root=Environment.GetEnvironmentVariable("FESTIVAL_PAIR_ROOT")??Path.GetFullPath(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"."));
-            LoadKeys();InitController();THMHJ.KeyboardInput.ResetDefaults();
+            InstallAssist();LoadKeys();InitController();THMHJ.KeyboardInput.ResetDefaults();
             G.keyboardstat=G.prekeyboard=cache[0];
             originalTitle=G.WindowTitle+="   |   FESTIVAL PAIR";
             return true; // create the original title scene and start its loading thread
@@ -374,8 +383,9 @@ public static partial class Pair {
             int main=foreground?Sample():0;
             for(int i=1;i<count;i++){
                 int bits=foreground?LocalKeys(i):0;
-                crew[i].Input(bits);
+                crew[i].Input(foreground&&i==View?Drive(bits,0):bits);
             }
+            if(foreground&&View==0)main=Drive(main,0);
             G.keyboardstat=cache[main];
             if(probe=="spawn") {
                 for(int i=1;i<count;i++)crew[i].input=16|(spawnTicks<10?(i==1?1:i==2?5:8):0);

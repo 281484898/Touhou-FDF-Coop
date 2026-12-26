@@ -32,6 +32,7 @@ public sealed class Link:IDisposable {
     public int Revision{get{return v.ReadInt32(68);}set{v.Write(68,value);}}
     public long Code{get{return v.ReadInt64(72);}set{v.Write(72,value);}}
     public long Room{get{return v.ReadInt64(80);}set{v.Write(80,value);}}
+    public int Latency{get{return v.ReadInt32(96);}set{v.Write(96,value);}}
     public int Hp{get{return v.ReadInt32(92);}set{v.Write(92,value);}}
     public string Choice{
       get{int n=v.ReadInt32(644);if(n<1||n>320)return "";Thread.MemoryBarrier();byte[] b=new byte[n];v.ReadArray(648,b,0,n);return System.Text.Encoding.ASCII.GetString(b);}

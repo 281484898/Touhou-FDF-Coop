@@ -10,12 +10,12 @@ using System.Threading.Tasks;
 using System.Reflection;
 [assembly:AssemblyTitle("春雪联机")]
 [assembly:AssemblyDescription("Spring Pair · 多人联机 Mod")]
-[assembly:AssemblyVersion("0.5.10.0")]
+[assembly:AssemblyVersion("0.5.11.0")]
 class Boot : Form {
     const string Offline="F71BA48E840E04E6FC276D4CB9B9C6C9EDDFCEC3B5157AB373D8ACF9A09E7C88";
     const string Expected="0C75DA31E98EA700374CD6BBE8D27F9900F9085212C8EF6D5C7FBA8B62AD5848";
     const string Folder="SpringPair";
-    const string Caption="春雪联机  ·  Spring Pair 0.5.10";
+    const string Caption="春雪联机  ·  Spring Pair 0.5.11";
     static readonly string Root=AppDomain.CurrentDomain.BaseDirectory;
     static readonly string Mod=Path.Combine(Root,Folder);
     readonly string test; readonly bool clean;
@@ -76,7 +76,11 @@ static bool Complete(string dir,string plugin) {
         if(!File.Exists("THMHJ.exe")|| !Directory.Exists("Content"))
             throw new IOException("请将压缩包完整解压到游戏根目录，让「春雪联机.exe」与 THMHJ.exe 并排放置。");
         string baseFile=Path.Combine(Root,"THMHJ.exe");
+        var backup=Path.Combine(Root,"SpringDodge","Original","THMHJ.exe");
         string stamp=Hash(baseFile);
+        if(stamp!=Expected&&stamp!=Offline&&File.Exists(backup)&&File.Exists(backup+".installed.sha256")&&File.ReadAllText(backup+".installed.sha256")==stamp){
+            baseFile=backup;stamp=Hash(baseFile);
+        }
         bool portable=stamp==Offline;
         if(!portable&&Hash("THMHJ.exe")!=Expected&&stamp!=Expected)throw new IOException("当前游戏版本不匹配，原版文件未修改。");
         if(!Directory.Exists(Mod))throw new IOException("请完整解压 SpringPair 文件夹。");

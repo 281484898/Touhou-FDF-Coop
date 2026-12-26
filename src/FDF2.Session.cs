@@ -5,9 +5,9 @@ using Steamworks;
 using MM=Steamworks.SteamMatchmaking;
 using Net=Steamworks.SteamNetworking;
 
-public sealed class Session : IDisposable {
+public sealed partial class Session : IDisposable {
     int publishedHp;
-    const string Tag="spring-pair-056-team1";
+    const string Tag="spring-pair-056-team1-rtt";
     public CSteamID room;
     public bool host,busy,approved;
     public string note="Steam 已就绪，请创建房间或输入好友的房间号。";
@@ -64,17 +64,21 @@ public sealed class Session : IDisposable {
     }
     bool Route(int id){return host?id>1:id==1;}
     void OnRequest(P2PSessionRequest_t r){
-        if(approved&&Route(Seat(r.m_steamIDRemote)))Net.AcceptP2PSessionWithUser(r.m_steamIDRemote);
+        if((approved||testing)&&Route(Seat(r.m_steamIDRemote)))Net.AcceptP2PSessionWithUser(r.m_steamIDRemote);
     }
     void OnFail(P2PSessionConnectFail_t f){
         if(approved&&Route(Seat(f.m_steamIDRemote)))Leave("连接中断，请重新开房。");
     }
     public void Leave(string why){
-        if(approved)for(int i=0;i<count;i++)if(Route(i+1))Net.CloseP2PSessionWithUser(seats[i]);
+        if(approved||testing)for(int i=0;i<count;i++)if(Route(i+1))Net.CloseP2PSessionWithUser(seats[i]);
         if(room!=CSteamID.Nil)MM.LeaveLobby(room);
-        room=CSteamID.Nil;busy=approved=false;note=why;
+        room=CSteamID.Nil;testing=false;meter=null;busy=approved=false;note=why;
     }
     public void Dispose(){Leave("");created.Dispose();joined.Dispose();request.Dispose();failed.Dispose();}
+    static bool membersAreFriends(CSteamID[] next,int n){
+        for(int j=1;j<n;j++)if(!Friend(next[j]))return false;
+        return true;
+    }
     void Scan(Link link){
         var owner=MM.GetLobbyOwner(room);var me=SteamUser.GetSteamID();
         if(owner==CSteamID.Nil || (host?owner!=me:owner!=seats[0]&&role!=0||owner==me)){
@@ -108,18 +112,19 @@ public sealed class Session : IDisposable {
             next[i]=new CSteamID(x);if(!members.Remove(next[i]))return;
         }
         if(next[0]!=owner)return;
+        bool allowed=host?membersAreFriends(next,n):Friend(owner);
+        UpdatePeers(link,next,n,allowed);
         Array.Copy(next,seats,4);count=n;role=Seat(me);
         link.Room=(long)room.m_SteamID;
         int mine=link.Select;
         if(mine>0&&written!=mine.ToString()){
             MM.SetLobbyMemberData(room,"pick",mine.ToString());written=mine.ToString();
         }
-        bool ok=true;int picks=0;
+        bool ok=allowed;int picks=0;
         var nick=new string[n];
         for(int i=0;i<n;i++){
             int p=mine;
             if(seats[i]!=me)Int32.TryParse(MM.GetLobbyMemberData(room,seats[i],"pick"),out p);
-            if(host&&i>0&&!Friend(seats[i]))ok=false;
             if(p>=1&&p<=8)picks|=p<<(4*i);
             string label=SteamFriends.GetFriendPersonaName(seats[i]);
             nick[i]=(i+1)+"P "+(seats[i]==me?"自己":label.Substring(0,Math.Min(8,label.Length)));
@@ -173,7 +178,7 @@ public sealed class Session : IDisposable {
         if(busy&&(uint)(now-started)>20000){created.Cancel();joined.Cancel();busy=false;note="Steam 请求超时。";}
         if(room==CSteamID.Nil)return;
         if((uint)(now-lastScan)>=(approved?500U:90U)){lastScan=now;Scan(map);}
-        if(!approved)return;
+        if(!approved){Measure(map,ProbeClock());return;}
         for(int i=0;i<64;i++){
             uint n;CSteamID from;
             if(!Net.IsP2PPacketAvailable(out n,Channel)||!Net.ReadP2PPacket(rx,(uint)rx.Length,out n,out from,Channel))break;

@@ -45,6 +45,8 @@ public static partial class Pair {
             if(state.IsButtonDown(Buttons.B)||state.IsButtonDown(Buttons.Back))next|=32;
             if(state.IsButtonDown(Buttons.X))next|=64;
             if(state.IsButtonDown(Buttons.Y))next|=128;
+            if(state.IsButtonDown(Buttons.LeftShoulder))next|=512;
+            if(state.IsButtonDown(Buttons.RightShoulder))next|=1024;
             if(state.IsButtonDown(Buttons.Start)){next|=256;if(System.Array.IndexOf(bindings,Buttons.Start)<0)padActions|=128;}
         }
         padEdges=next&~padMenu;padMenu=next;
@@ -53,7 +55,7 @@ public static partial class Pair {
     }
     static bool ControllerTap(Keys key){
         int flag=key==Keys.Up?1:key==Keys.Down?2:key==Keys.Left?4:key==Keys.Right?8:
-          key==Keys.Z?16:key==Keys.X?32:key==Keys.V?64:key==Keys.C?128:key==Keys.Enter?256:0;
+          key==Keys.Z?16:key==Keys.X?32:key==Keys.V?64:key==Keys.C?128:key==Keys.Enter?256:key==Keys.PageDown?512:key==Keys.PageUp?1024:0;
         return (padEdges&flag)!=0;
     }
 }

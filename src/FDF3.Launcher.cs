@@ -5,7 +5,7 @@ using System.Windows.Forms;
 using System.Runtime.InteropServices;
 static class Launcher{
  const string Mod="NightMod", Game=@"NightMod\Game";
- static bool local;
+ static bool local,inputReady;
  static string replay=null;
  static ProcessStartInfo Info(string exe,string dir){
     return new ProcessStartInfo(Path.GetFullPath(exe)){WorkingDirectory=Path.GetFullPath(dir),UseShellExecute=false};
@@ -13,6 +13,9 @@ static class Launcher{
  static void Play(){
     string log=Mod+@"\联机记录.txt";var before=File.GetLastWriteTimeUtc(log);
     var si=Info(Game+(local?@"\NightLocal.exe":@"\NightGame.exe"),Game);
+    si.EnvironmentVariables.Remove("NIGHT_ADDON");
+    if(inputReady&&replay==null&&File.Exists(Mod+@"\Dodge.enabled")&&File.Exists(Game+@"\NightInput.dll")&&File.Exists(Mod+@"\NightRuntime.dll"))
+       si.EnvironmentVariables["NIGHT_ADDON"]="1";
     si.EnvironmentVariables.Remove("NIGHT_TAPE");
     if(replay!=null)si.EnvironmentVariables["NIGHT_TAPE"]=replay;si.EnvironmentVariables.Remove("NIGHT_ROOM");
     si.EnvironmentVariables.Remove("NIGHT_LOBBY");
@@ -32,8 +35,8 @@ static class Launcher{
    foreach(var f in new[]{"THMHJ.exe","THMHJ.exe.config","custom.ini"})File.Copy(f,Path.Combine(Game,f),true);
    File.Copy(Mod+@"\Lobby\NightRuntime.dll",Game+@"\NightRuntime.dll",true);
    File.WriteAllText(Game+@"\steam_appid.txt","2877170");
-   var build=Info(Mod+@"\CoopBuild.exe",Game);if(local)build.Arguments="local";build.CreateNoWindow=true;build.RedirectStandardError=true;
-   using(var p=Process.Start(build)){string why=p.StandardError.ReadToEnd();p.WaitForExit();if(p.ExitCode!=0)throw new IOException("适配版本为永夜篇 Steam 1.02。"+why);}
+   var build=Info(Mod+@"\CoopBuild.exe",Game);if(local)build.Arguments="local";build.CreateNoWindow=true;build.RedirectStandardError=true;build.RedirectStandardOutput=true;
+   using(var p=Process.Start(build)){string why=p.StandardError.ReadToEnd();inputReady=p.StandardOutput.ReadToEnd().Trim()=="INPUT_READY";p.WaitForExit();if(p.ExitCode!=0)throw new IOException("适配版本为永夜篇 Steam 1.02。"+why);}
    foreach(var f in Directory.GetFiles("Content","*",SearchOption.AllDirectories)){
       if(Path.GetFileName(f)=="steam_autocloud.vdf")continue;
       var dest=Path.Combine(Game,f);if(File.Exists(dest))continue;

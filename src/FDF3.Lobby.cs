@@ -58,6 +58,7 @@ public static partial class Night {
     roomCode=text;toast="";
  }
  static void ReleaseRoom(){
+    if(addon!=null){addon.Dispose();addon=null;}
     if(lobby!=null){lobby.Cmd=-1;lobby.Dispose();lobby=null;}
     if(helper!=null){helper.Dispose();helper=null;}
     locked=false;
@@ -71,7 +72,7 @@ public static partial class Night {
     connectingHost=host;
     try{
        string token=Guid.NewGuid().ToString("N");
-       lobby=new Link(token,true);lobby.Select=MySelection;lobby.Cmd=host?1:2;lobby.Code=number;
+       roomToken=token;lobby=new Link(token,true);lobby.Select=MySelection;lobby.Cmd=host?1:2;lobby.Code=number;
        if(host)SetOptions();
        startedAt=lobby.Alive=Environment.TickCount;
        string dir=Path.GetFullPath(@"..\Peer");
@@ -93,7 +94,7 @@ public static partial class Night {
        ReleaseRoom();Change(connectingHost?Screen.Entry:Screen.Code);Toast(message);return false;
     }
     if(lobby.Running!=0){
-       net=lobby;inLobby=false;menuVisible=false;
+       net=lobby;OptionalInput.Open();inLobby=false;menuVisible=false;
        DropMenu();
        return true;
     }
@@ -146,6 +147,12 @@ public static partial class Night {
     }else if(page==Screen.Room){
        if(copy)CopyNumber(true);
        if(launchUntil>menuTime)return false;
+       if(lobby.Host&&paste){
+          int recommended=RoomMeter.Advice(lobby.Latency);
+          if(recommended>0){buffer=recommended;SetOptions();Toast("已采用建议缓冲 "+buffer+" 帧");}
+          else Toast("请等待延迟测量完成");
+          return false;
+       }
        if(!locked&&dy!=0){cursor=Cycle(cursor,dy,lobby.Host?5:2);Sound(m,"select");}
        if(!locked&&dx!=0){
          Sound(m,"select");toast="";

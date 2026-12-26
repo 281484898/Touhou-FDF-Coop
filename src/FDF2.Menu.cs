@@ -44,12 +44,18 @@ public static partial class Pair {
         }else{
             Ink(g,BossLabel+((link==null||role==1)?"   ↑ ↓":""),4,23,17,gold,214);
             Ink(g,link==null?"同屏 "+count+" 人":("房间 "+link.Room+(showPad?"   Y 复制":"   C 复制")),222,23,17,pearl,411);
+            int ping=link==null?0:link.Latency;
+            if(link!=null){
+                string controlsHint=role!=1?"":showPad?"    LB/RB 调整   X 采用":"    PgDn/PgUp 调整   V 采用";
+                Ink(g,"缓冲 "+link.BufferFrames+" 帧    "+RoomMeter.Suggest(ping,count)+controlsHint,4,378,16,ice,632);
+            }
             string[] controls={showPad?"← → / A":"← → / Z","A D / J","F H / R","小键盘 4 6 / 1"};
             int total=Math.Max(count,2),w=640/total;
             for(int i=0;i<total;i++){
                 bool present=i<count,ready=crew[i].ready;
                 string status=!present?"等待加入":ready?"已就绪":link!=null&&role==i+1?"自己":"选择中";
                 Ink(g,(i+1)+"P "+status,w*i,75,total>2?17:20,ready?gold:Tint(i),w);
+                if(present&&link!=null&&i>0)Ink(g,RoomMeter.Player(ping,i),w*i,50,15,ice,w);
                 if(!present)Ink(g,"等待好友入场",w*i,211,22,pearl,w);
                 if(link==null)Ink(g,controls[i],w*i,375,16,Tint(i),w);
             }
@@ -182,11 +188,12 @@ public static partial class Pair {
     }
     public static void Overlay(G m) {
         if(started){
+            if(badge!=null)try{badge(m);}catch(Exception e){DisableAssist(e);}
             return;
         }
         if(m.entrance==null || (m.entrance.thread!=null&&m.entrance.thread.IsAlive))return;
         var sb=m.spriteBatch;
-        string sig=String.Join("/",page,cursor,showPad,number,locked,code,name,notice,hpUnits,delay,localCount,count,role,link==null?0:link.Room);
+        string sig=String.Join("/",page,cursor,showPad,number,locked,code,name,notice,hpUnits,delay,localCount,count,role,link==null?0:link.Room,link==null?0:link.Latency,link==null?0:link.BufferFrames);
         foreach(var p in crew)sig+="/"+p.pick+(p.ready?"Y":"N");
         if(sig!=signature || sheet==null || sheet.IsDisposed || sheet.GraphicsDevice!=sb.GraphicsDevice){
             if(sheet!=null)sheet.Dispose();

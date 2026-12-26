@@ -8,7 +8,7 @@ $ErrorActionPreference='Stop'
 $game=(Get-Item -LiteralPath $GameRoot).FullName
 $src=$PSScriptRoot
 $repo=Split-Path $src
-$ver=@('','1.3.4','0.5.10','0.9.3')[$Part]
+$ver=@('','1.3.5','0.5.11','0.9.4')[$Part]
 $zip=Join-Path $repo "FDF$Part-Coop-$ver.zip"
 $fx="$env:WINDIR\Microsoft.NET\Framework\v4.0.30319"
 $cc="$fx\csc.exe"
@@ -32,10 +32,10 @@ if($Part -eq 3){
  Compile-Mod "$mod\CoopBuild.exe" exe @('Build') $ns
  Push-Location -LiteralPath $game
  try{& "$mod\CoopBuild.exe" $ref;if($LASTEXITCODE){throw 'Reference assembly failed'}}finally{Pop-Location}
- Compile-Mod "$mod\Lobby\NightRuntime.dll" library @('Night','Link','Party','Record','Lobby','Paint','Lantern') @("/r:$ref","/r:$game\MonoGame.Framework.dll")
+ Compile-Mod "$mod\Lobby\NightRuntime.dll" library @('Night','OptionalInput','Shared.Meter','Link','Party','Record','Lobby','Paint','Lantern') @("/r:$ref","/r:$game\MonoGame.Framework.dll")
  Compile-Mod "$dist\永夜联机.exe" winexe @('Launcher') @()
  Compile-Mod "$dist\永夜录像.exe" winexe @('Launcher') @('/define:TAPE')
- Compile-Mod "$mod\Peer\Bridge.exe" winexe @('Bridge','Session','Link') @("/r:$mod\Peer\Steamworks.dll") x86
+ Compile-Mod "$mod\Peer\Bridge.exe" winexe @('Bridge','Session','Shared.Meter','Shared.Probe','Link') @("/r:$mod\Peer\Steamworks.dll") x86
 }else{
  if($Part -eq 1){
     Compile-Mod "$mod\Build.exe" exe @('Build','Base') $ns
@@ -51,7 +51,7 @@ if($Part -eq 3){
  }
  $refs=@("/r:$ref","/r:$game\Microsoft.Xna.Framework.dll","/r:$game\Microsoft.Xna.Framework.Graphics.dll","/r:$game\Microsoft.Xna.Framework.Game.dll","/r:$game\Microsoft.Xna.Framework.Xact.dll")
  if($Part -eq 2){Compile-Mod "$mod\Host\SpringWing.dll" library @('Wing','HostLink') $refs}
- Compile-Mod "$mod\PairCore.dll" library @('Fight','Sync','Menu','Combat','Stock','View','Shared.Link','Shared.Controller') $refs
- Compile-Mod "$mod\Bridge.exe" exe @('Bridge','Session','Shared.Link') @("/r:$mod\Steamworks.dll")
+ Compile-Mod "$mod\PairCore.dll" library @('Fight','Sync','Menu','Combat','Stock','View','Shared.Link','Shared.Controller','Shared.Meter') $refs
+ Compile-Mod "$mod\Bridge.exe" exe @('Bridge','Session','Shared.Meter','Shared.Probe','Shared.Link') @("/r:$mod\Steamworks.dll")
 }
 Write-Output "Mod output: $dist"
