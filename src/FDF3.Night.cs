@@ -7,8 +7,7 @@ using THMHJ;
 public static partial class Night {
  static readonly string id=Environment.GetEnvironmentVariable("NIGHT_ROOM");
  static Link net=Connect();
- static readonly bool assist=File.Exists(@"..\Dodge.enabled");
- static int seat,count=1,frame,rand,seq,wait;
+ static int seat,count=1,frame,rand,wait;
  static int[] keys=new int[4],prev=new int[4],held=new int[16];
  static bool sync,dead;
  static _nK stage;
@@ -22,18 +21,16 @@ public static partial class Night {
    if(net==null||_tcA._SCA)return;
    _tcA._cX=Pick(0);_tcA._p4=Model(0);
  }
- static bool shown,driving;
+ static bool shown;
  static string title;
  public static void Reset(_tcA g){
     sync=false;game=g;seat=0;
     if(title==null)title=g.Window.Title;
-    if(!shown||driving!=was){
-       g.Window.Title=title+(net!=null?"    |    "+net.Role+"P / "+net.Count+"P":"")+(driving?"    |    AUTO":"");
-       shown=true;was=driving;
+    if(!shown){
+       g.Window.Title=title+(net!=null?"    |    "+net.Role+"P / "+net.Count+"P":"");
+       shown=true;
     }
-    if(net==null||net.Latest==frame)driving=false;
  }
- static bool was;
  public static bool Override(){return sync||waiting;}
  static int InputSeat{get{return waiting||stage!=null&&stage._2k?0:seat;}}
  public static bool Down(InputKeys k){return !waiting&&(keys[InputSeat]&(1<<(int)k))!=0;}
@@ -94,15 +91,13 @@ public static partial class Night {
    if(!replay&&(net.Error!=0||unchecked((uint)(Environment.TickCount-net.Alive))>20000)){Fail("连接中断或战斗状态不一致。请全员使用相同版本重新开房。");return false;}
    if(stage!=s){
      stage=s;count=net.Count;lead=0;players=new _yz[4];players[0]=s._87;lamps=new _xO[4];
-     Array.Clear(keys,0,4);Array.Clear(prev,0,4);ResetSensors();
+     Array.Clear(keys,0,4);Array.Clear(prev,0,4);
    }
    int f=frame+1;
    if(!replay&&net.Latest<f){
      bool active=game.IsActive&&game._ly==0;
      int bits=active?LocalActions():0;
-     var ship=players[Me];
-     if(active&&ship!=null&&!stocks[Me].down&&!s._2k&&Auto(ship)) bits=(bits&~960)|(Plan(ship,s,(bits&8192)!=0,net.Delay)<<6);
-     pending[f&15]=(bits>>6)&15;pendingSlow[f&15]=(bits&8192)!=0;net.Submit(f,bits,Hash(s));
+     net.Submit(f,bits,Hash(s));
    }
    long word=0;
    if(replay){
@@ -124,14 +119,18 @@ public static partial class Night {
    v.DigitalDirections=(byte)d;v.DirectionPresses=(byte)(d&~(prev[seat]>>6));
    return v;
  }
+ // Traps count new direction presses on the applied input frame.
+ public static byte DirectionPress(){
+   if(waiting||_tcA._3z)return 0;
+   if(!sync)return _tcA._8J();
+   return (byte)(((keys[seat]&~prev[seat])>>6)&15);
+ }
  public static MovementRecordFrame Motion(){
    if(sync)return Move((keys[seat]>>6)&15);
-   var s=game._8M;
-   if(s!=null&&!s._2k&&s._87!=null&&Auto(s._87))return Move(Plan(s._87,s,_yCA._WQ(InputKeys.Slow),0));
    return _yCA._zg();
  }
  public static void Spawn(_yz p,bool intro){
-   p._Ff(intro);ResetSensors();
+   p._Ff(intro);
    if(!sync)return;
    var data=_nK._5o;
    if(players[1]!=null&&players[lead]==p){
@@ -166,7 +165,6 @@ public static partial class Night {
    return copy;
  }
  public static void Tick(_yz p,_OL pool,_Fu bosses,_IC enemies){
-   NextSensors();seq++;
    Actors(p,pool,bosses,enemies);
  }
  public static void FadeIn(_nK s){
@@ -200,7 +198,6 @@ public static partial class Night {
     try{nested=true;for(int i=0;i<count;i++)if(i!=lead&&!stocks[i].down&&players[i]!=null)using(new Owner(i))e._AI(players[i]);}finally{nested=false;}
  }
  public static void Special(_f9 e,_yz a){
-    if(assist&&!nested)SenseFamiliar(e);
     if(!sync||nested)return;
     var c=_tcA._cX;
     try{

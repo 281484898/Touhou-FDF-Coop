@@ -194,7 +194,6 @@ public static partial class Pair {
     }
     public static void Overlay(G m) {
         if(started){
-            if(foreground&&badge!=null)try{badge(m);}catch(Exception ex){DisableAssist(ex);}
             
             return;
         }

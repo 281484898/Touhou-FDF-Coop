@@ -8,7 +8,7 @@ $ErrorActionPreference='Stop'
 $game=(Get-Item -LiteralPath $GameRoot).FullName
 $src=$PSScriptRoot
 $repo=Split-Path $src
-$ver=@('','1.3.3','0.5.9','0.9.2')[$Part]
+$ver=@('','1.3.4','0.5.10','0.9.3')[$Part]
 $zip=Join-Path $repo "FDF$Part-Coop-$ver.zip"
 $fx="$env:WINDIR\Microsoft.NET\Framework\v4.0.30319"
 $cc="$fx\csc.exe"
@@ -32,7 +32,7 @@ if($Part -eq 3){
  Compile-Mod "$mod\CoopBuild.exe" exe @('Build') $ns
  Push-Location -LiteralPath $game
  try{& "$mod\CoopBuild.exe" $ref;if($LASTEXITCODE){throw 'Reference assembly failed'}}finally{Pop-Location}
- Compile-Mod "$mod\Lobby\NightRuntime.dll" library @('Night','Pilot','Link','Binding','Party','Record','Lobby','Paint','Lantern') @("/r:$ref","/r:$game\MonoGame.Framework.dll")
+ Compile-Mod "$mod\Lobby\NightRuntime.dll" library @('Night','Link','Party','Record','Lobby','Paint','Lantern') @("/r:$ref","/r:$game\MonoGame.Framework.dll")
  Compile-Mod "$dist\永夜联机.exe" winexe @('Launcher') @()
  Compile-Mod "$dist\永夜录像.exe" winexe @('Launcher') @('/define:TAPE')
  Compile-Mod "$mod\Peer\Bridge.exe" winexe @('Bridge','Session','Link') @("/r:$mod\Peer\Steamworks.dll") x86

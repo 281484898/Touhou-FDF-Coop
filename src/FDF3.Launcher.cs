@@ -27,8 +27,6 @@ static class Launcher{
  static extern bool CreateHardLink(string name,string existing,IntPtr attr);
  static void Prepare(){
    if(!File.Exists("THMHJ.exe")||!File.Exists("MonoGame.Framework.dll"))throw new IOException("请把完整压缩包解压到永夜篇根目录。");
-   if(File.Exists(Mod+@"\Dodge.enabled")&&!File.Exists("DodgeKey.ini"))
-      File.WriteAllText("DodgeKey.ini","HoldKey=NumPad0\r\n");
    Directory.CreateDirectory(Game);Directory.CreateDirectory(Game+@"\Replay");
    foreach(var f in Directory.GetFiles(".","*.dll"))File.Copy(f,Path.Combine(Game,Path.GetFileName(f)),true);
    foreach(var f in new[]{"THMHJ.exe","THMHJ.exe.config","custom.ini"})File.Copy(f,Path.Combine(Game,f),true);

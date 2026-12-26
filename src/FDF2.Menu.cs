@@ -182,7 +182,6 @@ public static partial class Pair {
     }
     public static void Overlay(G m) {
         if(started){
-            if(badge!=null)try{badge(m);}catch(Exception e){DisableAssist(e);}
             return;
         }
         if(m.entrance==null || (m.entrance.thread!=null&&m.entrance.thread.IsAlive))return;

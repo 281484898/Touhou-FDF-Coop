@@ -305,7 +305,7 @@ public static partial class Pair {
         if(app==null)m.InactiveSleepTime=TimeSpan.Zero;
         if(app==null) {
             app=m;root=Environment.GetEnvironmentVariable("SPRING_PAIR_ROOT")??Path.GetFullPath(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"../.."));
-            InstallAssist();LoadKeys();InitController();THMHJ.KeyboardInput.ResetDefaults();
+            LoadKeys();InitController();THMHJ.KeyboardInput.ResetDefaults();
             G.keyboardstat=G.prekeyboard=cache[0];
             originalTitle=G.WindowTitle+="   |   SPRING PAIR";
             return true; // create the original title scene and start its loading thread
@@ -369,9 +369,8 @@ public static partial class Pair {
             int main=foreground?Sample():0;
             for(int i=1;i<count;i++){
                 int bits=foreground?LocalKeys(i):0;
-                crew[i].Input(foreground&&i==View?Drive(bits,0):bits);
+                crew[i].Input(bits);
             }
-            if(foreground&&View==0)main=Drive(main,0);
             G.keyboardstat=cache[main];
             if(probe=="spawn") {
                 for(int i=1;i<count;i++)crew[i].input=16|(spawnTicks<10?(i==1?1:i==2?5:8):0);
